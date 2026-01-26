@@ -7,17 +7,23 @@
     <version>0.23.263</version>
     <tags>General,QoL,Cheat</tags>
     <description>
-    争いの祠を使用時に召喚されるボスモンスターをリストから選択可能にします。
-    cfgファイルの修正でボス以外のモンスターも選択することが可能です。
-    cfgファイルの修正には「[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url]」の使用をおすすめします。
+    争いの祠使用時に召喚されるモンスターをリストから選択可能にします。
+
+    Config設定値(修正には[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url]の使用推奨)
+    EnableSelectMob(既定値:false): モブ敵選択機能の有効可
+    EnableForceNormalRareMob(既定値:false): モブ敵生成時のNormalレアリティの強制を有効化（妹鮫等のデフォルトで高レアリティが設定されているキャラクター用）
     [hr][/hr]
-    Allows you to select which boss monster is summoned when using the Shrine of Conflict.
-    You can also select non-boss monsters by editing the config file.
-    I recommend using [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url] to edit the settings.
+    Allows you to select which monsters are summoned when using the Shrine of Conflict from a list.
+
+    Config Settings (Recommended to use [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url])
+    EnableSelectMob (Default: false): Enables selection for non-boss (mob) monsters.
+    EnableForceNormalRareMob (Default: false): Forces spawned mobs to Normal rarity (useful for characters like Sister Shark who have high default rarity).
     [hr][/hr]
-    使用纷争之祠时，允许从列表中选择想要召唤的BOSS。
-    通过修改配置文件，也可以选择BOSS以外的怪物。
-    建议使用 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url] 来修改设置。
+    允许在使用“争之祭坛”时，从列表中选择要召唤的单位。
+
+    Config 设置项 (建议使用 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url])
+    EnableSelectMob (默认: false): 启用普通敌人（小怪）的选择功能。
+    EnableForceNormalRareMob (默认: false): 强制生成的普通敌人为 Normal 稀有度（适用于妹鲨等默认设定为高稀有度的角色）。
     [hr][/hr]
     [url=https://github.com/Kanayan-KK/SelectShrineBoss] SourceCode [/url]
     </description>

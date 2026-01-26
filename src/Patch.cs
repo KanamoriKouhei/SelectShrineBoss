@@ -22,7 +22,7 @@ namespace SelectShrineBoss
             var biome = point.cell.biome;
 
             // バイオームの水中判定 (Zone.SpawnMob: L2789-2792)
-            // NOTE: 意図がよくわからないのでコメントアウト
+            // NOTE: ランダム性排除のためにコメントアウト
             // if (EClass._zone.IsUnderwater && EClass.rnd(15) != 0)
             // {
             //     biome = ((EClass.rnd(4) != 0) ? EClass.core.refs.biomes.Water : EClass.core.refs.biomes.Sand);
@@ -43,7 +43,7 @@ namespace SelectShrineBoss
                 // 生成レベルに危険度を反映
                 lv = ((dangerLv - 1) % 50 + 5) * 150 / 100;
 
-                // NOTE: 既存処理では乱数生成を使用しているが実装意図がよくわからないのでコメントアウト
+                // NOTE: ランダム性排除のためにコメントアウト
                 // if (lv >= 20 && EClass.rnd(100) < lv)
                 //     lv = dangerLv;
             }
@@ -128,9 +128,22 @@ namespace SelectShrineBoss
                 // 選択されたモブを生成
                 for (var i = 1; i < rows.Count; i++)
                 {
-                    EClass._zone
+                    // NOTE: デフォルト処理(SpawnSetting.DefenseEnemy)ではNormalのみ生成されるため、rarityをNormalに指定することでボスキャラが生成される可能性を排除する
+                    var mob = EClass._zone
                         .SpawnMob(point.GetNearestPoint(allowChara: false),
-                            SpawnSetting.Mob(rows[i].id, fixedLv: shrine.owner.LV))?.PlayEffect("teleport");
+                            new SpawnSetting { id = rows[i].id, fixedLv = shrine.owner.LV, rarity = Rarity.Normal });
+
+                    if (mob != null)
+                    {
+                        // NOTE: Configが有効な場合のみ強制的に Normalレアリティを設定後に描画を更新する(生まれつき伝説級レアリティのモンスター対策)
+                        if (Plugin.EnableForceNormalRareMob != null && Plugin.EnableForceNormalRareMob.Value)
+                        {
+                            mob.rarity = Rarity.Normal;
+                            mob.renderer.RefreshExtra(); // 描写（足元のアイコン等）を更新
+                        }
+
+                        mob.PlayEffect("teleport");
+                    }
                 }
             }
             else
