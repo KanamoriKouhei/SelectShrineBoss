@@ -21,6 +21,13 @@ namespace SelectShrineBoss
             // バイオーム情報を祠座標から取得
             var biome = point.cell.biome;
 
+            // バイオームの水中判定 (Zone.SpawnMob: L2789-2792)
+            // NOTE: 意図がよくわからないのでコメントアウト
+            // if (EClass._zone.IsUnderwater && EClass.rnd(15) != 0)
+            // {
+            //     biome = ((EClass.rnd(4) != 0) ? EClass.core.refs.biomes.Water : EClass.core.refs.biomes.Sand);
+            // }
+
             // ボス用のスポーン設定を生成
             var spawnSettings = SpawnSetting.Boss(__instance.owner.LV);
 
@@ -30,13 +37,13 @@ namespace SelectShrineBoss
             // 生成レベル取得
             var lv = spawnSettings.filterLv == -1 ? dangerLv : spawnSettings.filterLv;
 
-            // ゾーンがすくつスケーリングの対象である場合
+            // すくつスケーリングの反映処理 (Zone.SpawnMob: L2812-2819)
             if (EClass._zone.ScaleType == ZoneScaleType.Void)
             {
                 // 生成レベルに危険度を反映
                 lv = ((dangerLv - 1) % 50 + 5) * 150 / 100;
 
-                // 既存処理では乱数生成を使用しているが実装意図がよくわからないのでコメントアウト
+                // NOTE: 既存処理では乱数生成を使用しているが実装意図がよくわからないのでコメントアウト
                 // if (lv >= 20 && EClass.rnd(100) < lv)
                 //     lv = dangerLv;
             }
@@ -83,7 +90,7 @@ namespace SelectShrineBoss
                                 selectedRows.Add(sortedRows[index]);
                                 SelectNext(remaining - 1);
                             })
-                        .SetHeader($"{title} (Lv.{lv})");
+                        .SetHeader($"{title} (Lv.{lv})(Biome:{biome.name})");
                 }
             }
             else
@@ -105,7 +112,7 @@ namespace SelectShrineBoss
             return false;
         }
 
-        // 既存処理と同じメソッドを使用して敵キャラを生成する
+        // 既存処理と同じメソッドを使用して敵キャラを生成する (TraitShrine._OnUse: L71-78)
         private static void SpawnEnemies(Point point, TraitShrine shrine, System.Collections.Generic.List<CardRow> rows)
         {
             // ボスを生成 (リストの最初)
@@ -139,7 +146,7 @@ namespace SelectShrineBoss
             }
         }
 
-        // Zone.csのSpawnMobメソッド内のspawnList変数作成処理を移植
+        // Zone.csのSpawnMobメソッド内のspawnList変数作成処理を移植 (Zone.SpawnMob: L2793-2804)
         private static SpawnList CreateSpawnList(SpawnSetting setting, BiomeProfile? biome)
         {
             SpawnList spawnList;
