@@ -18,12 +18,14 @@ internal class Plugin : BaseUnityPlugin
 {
     internal static Plugin? Instance;
 
+    internal static ConfigEntry<bool>? EnableMod;
     internal static ConfigEntry<bool>? EnableSelectMob;
     internal static ConfigEntry<bool>? EnableForceNormalRareMob;
 
     private void Awake()
     {
         Instance = this;
+        EnableMod = Config.Bind("General", "EnableMod", true, "Enable this mod");
         EnableSelectMob = Config.Bind("General", "EnableSelectMob", false, "Enable Select Mob Enemies");
         EnableForceNormalRareMob = Config.Bind("General", "EnableForceNormalRareMob", false, "Forces second and subsequent selected mobs to Normal rarity (No star).");
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), ModInfo.Guid);

@@ -10,18 +10,21 @@
     争いの祠使用時に召喚されるモンスターをリストから選択可能にします。
 
     Config設定値(修正には[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url]の使用推奨)
-    EnableSelectMob(既定値:false): モブ敵選択機能の有効可
+    EnableMod(既定値:true): Mod機能自体の有効化
+    EnableSelectMob(既定値:false): モブ敵選択機能の有効化
     EnableForceNormalRareMob(既定値:false): モブ敵生成時のNormalレアリティの強制を有効化（妹鮫等のデフォルトで高レアリティが設定されているキャラクター用）
     [hr][/hr]
     Allows you to select which monsters are summoned when using the Shrine of Conflict from a list.
 
     Config Settings (Recommended to use [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url])
+    EnableMod (Default: true): Enables the functionality of this mod.
     EnableSelectMob (Default: false): Enables selection for non-boss (mob) monsters.
     EnableForceNormalRareMob (Default: false): Forces spawned mobs to Normal rarity (useful for characters like Sister Shark who have high default rarity).
     [hr][/hr]
     允许在使用“争之祭坛”时，从列表中选择要召唤的单位。
 
     Config 设置项 (建议使用 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3379819704] Mod Config GUI [/url])
+    EnableMod (默认: true): 启用此 Mod 的功能。
     EnableSelectMob (默认: false): 启用普通敌人（小怪）的选择功能。
     EnableForceNormalRareMob (默认: false): 强制生成的普通敌人为 Normal 稀有度（适用于妹鲨等默认设定为高稀有度的角色）。
     [hr][/hr]

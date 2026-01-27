@@ -11,6 +11,10 @@ namespace SelectShrineBoss
         [HarmonyPatch(typeof(TraitShrine), nameof(TraitShrine._OnUse))]
         private static bool Prefix(TraitShrine __instance)
         {
+            // Modが無効な場合はバニラの処理を実行
+            if (Plugin.EnableMod != null && !Plugin.EnableMod.Value)
+                return true;
+
             if (__instance.Shrine.id != "strife")
                 // 争いの祠以外の場合は既存処理を実行
                 return true;
