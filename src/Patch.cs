@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using HarmonyLib;
 
@@ -57,9 +57,17 @@ namespace SelectShrineBoss
 
             // レベルでリストをフィルタ
             var filteredList = spawnList.Filter(lv);
+            var candidates = filteredList.rows.ToList();
+
+            // 選択肢数の制限 (ChoiceCount > 0 の場合、ランダムに抽出)
+            if (Plugin.ChoiceCount != null && Plugin.ChoiceCount.Value > 0 && candidates.Count > Plugin.ChoiceCount.Value)
+            {
+                var rng = new System.Random();
+                candidates = candidates.OrderBy(x => rng.Next()).Take(Plugin.ChoiceCount.Value).ToList();
+            }
 
             // Lvで降順ソート
-            var sortedRows = filteredList.rows
+            var sortedRows = candidates
                 .OrderByDescending(row => row.LV)
                 .ToList();
 
