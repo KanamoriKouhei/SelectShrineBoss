@@ -10,6 +10,9 @@ namespace SelectShrineBoss
     {
         private static readonly Random Rng = new();
 
+        /// <summary>
+        /// 争いの祠使用時にボス選択ダイアログを表示する。
+        /// </summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(TraitPowerStatue), nameof(TraitPowerStatue.OnUse))]
         private static bool Prefix(TraitPowerStatue __instance, Chara c)
@@ -18,12 +21,15 @@ namespace SelectShrineBoss
             if (Plugin.EnableMod != null && !Plugin.EnableMod.Value)
                 return true;
 
+            // 争いの祠以外はバニラ処理へ戻す。
             if (__instance is not TraitShrine shrine || shrine.Shrine.id != "strife")
                 return true;
 
+            // 未実装の祠はバニラ処理へ戻す。
             if (!shrine.IsImplemented())
                 return true;
 
+            // 使用不可ならバニラ消費を止める。
             if (!shrine.CanUse(c))
                 return false;
 
@@ -81,6 +87,7 @@ namespace SelectShrineBoss
                 .OrderByDescending(row => row.LV)
                 .ToList();
 
+            // 複数体選択モードなら全選択完了まで召喚を遅延する。
             if (Plugin.EnableSelectMob != null && Plugin.EnableSelectMob.Value)
             {
                 // 生成予定数
@@ -92,8 +99,10 @@ namespace SelectShrineBoss
                 // 選択処理を開始
                 SelectNext(count);
 
+                // 残り選択数に応じて次の選択ダイアログを表示する。
                 void SelectNext(int remaining)
                 {
+                    // 全選択が終わった時だけ祠消費と召喚を行う。
                     if (remaining <= 0)
                     {
                         SpawnEnemies(point, shrine, selectedRows);
@@ -112,6 +121,7 @@ namespace SelectShrineBoss
                             GetBossText,
                             (index, _) =>
                             {
+                                // 選択失敗時はダイアログを維持する。
                                 if (!TrySelectBoss(menuItems[index], sortedRows, out var row))
                                     return;
 
@@ -134,6 +144,7 @@ namespace SelectShrineBoss
                         GetBossText,
                         (index, _) =>
                         {
+                            // 選択失敗時はダイアログを維持する。
                             if (!TrySelectBoss(menuItems[index], sortedRows, out var row))
                                 return;
 
@@ -149,6 +160,9 @@ namespace SelectShrineBoss
             return false;
         }
 
+        /// <summary>
+        /// 前回選択ボタンに表示できるボス候補を取得する。
+        /// </summary>
         private static CardRow? GetLastBoss(List<CardRow> previousCandidates)
         {
             // Previousボタンが無効なら表示しない。
@@ -159,6 +173,9 @@ namespace SelectShrineBoss
             return LastBossSelection.GetValidBoss(candidateMap);
         }
 
+        /// <summary>
+        /// ボス選択ダイアログに表示する項目を作成する。
+        /// </summary>
         private static List<BossMenuItem> BuildMenuItems(List<CardRow> candidates, CardRow? lastBoss)
         {
             var items = new List<BossMenuItem>();
@@ -172,17 +189,26 @@ namespace SelectShrineBoss
             return items;
         }
 
+        /// <summary>
+        /// ボス選択項目の表示文字列を返す。
+        /// </summary>
         private static string GetBossText(BossMenuItem item)
         {
             return item.Text ?? "";
         }
 
+        /// <summary>
+        /// 選択された項目から召喚対象ボスを決定して前回選択へ記録する。
+        /// </summary>
         private static bool TrySelectBoss(BossMenuItem item, List<CardRow> candidates, out CardRow? row)
         {
             row = item.Row;
+
+            // Randomボタンなら現在候補から抽選する。
             if (item.IsRandom)
                 row = SelectRandomBoss(candidates);
 
+            // 候補が決まらなければ選択失敗にする。
             if (row == null)
                 return false;
 
@@ -190,6 +216,9 @@ namespace SelectShrineBoss
             return true;
         }
 
+        /// <summary>
+        /// 現在表示中の候補からランダムに1件選択する。
+        /// </summary>
         private static CardRow? SelectRandomBoss(List<CardRow> candidates)
         {
             // 候補がなければ何もしない。
@@ -199,12 +228,15 @@ namespace SelectShrineBoss
             return candidates[Rng.Next(candidates.Count)];
         }
 
-        // 既存処理と同じメソッドを使用して敵キャラを生成する (TraitShrine._OnUse: L71-78)
+        /// <summary>
+        /// 既存処理と同じ流れで敵キャラを生成する。
+        /// </summary>
         private static void SpawnEnemies(Point point, TraitShrine shrine, List<CardRow> rows)
         {
             // ボスを生成 (リストの最初)
             UseShrine(shrine);
 
+            // 先頭の選択候補をボスとして生成する。
             if (rows.Count > 0)
             {
                 EClass._zone
@@ -212,6 +244,7 @@ namespace SelectShrineBoss
                         SpawnSetting.Boss(rows[0].id, fixedLv: shrine.owner.LV))?.PlayEffect("teleport");
             }
 
+            // 追加選択があればモブとして生成する。
             if (rows.Count > 1)
             {
                 // 選択されたモブを生成
@@ -222,9 +255,11 @@ namespace SelectShrineBoss
                         .SpawnMob(point.GetNearestPoint(allowChara: false),
                             new SpawnSetting { id = rows[i].id, fixedLv = shrine.owner.LV, rarity = Rarity.Normal });
 
+                    // 生成できなければ次の候補へ進む。
                     if (mob != null)
                     {
                         // NOTE: Configが有効な場合のみ強制的に Normalレアリティを設定後に描画を更新する(生まれつき伝説級レアリティのモンスター対策)
+                        // 設定が有効なら通常レアリティへ戻す。
                         if (Plugin.EnableForceNormalRareMob != null && Plugin.EnableForceNormalRareMob.Value)
                         {
                             mob.rarity = Rarity.Normal;
@@ -248,7 +283,9 @@ namespace SelectShrineBoss
             }
         }
 
-        // Zone.csのSpawnMobメソッド内のspawnList変数作成処理を移植 (Zone.SpawnMob: L2793-2804)
+        /// <summary>
+        /// 祠の使用演出と消費処理を実行する。
+        /// </summary>
         private static void UseShrine(TraitShrine shrine)
         {
             Msg.Say("shrine_power", shrine.owner);
@@ -259,9 +296,14 @@ namespace SelectShrineBoss
             shrine.owner.renderer.RefreshExtra();
         }
 
+        /// <summary>
+        /// Zone.SpawnMob と同じ条件でスポーンリストを作成する。
+        /// </summary>
         private static SpawnList CreateSpawnList(SpawnSetting setting, BiomeProfile? biome)
         {
             SpawnList spawnList;
+
+            // 専用スポーンリストがあれば優先する。
             if (setting.idSpawnList != null)
             {
                 spawnList = SpawnList.Get(setting.idSpawnList);
@@ -285,6 +327,7 @@ namespace SelectShrineBoss
                             (Func<SourceChara.Row, bool>)(r => r.race == "minotaur" && r.quality == 0));
                         break;
                     default:
+                        // 中立スポーン条件を満たす場合は中立リストを使う。
                         if (setting.hostility == SpawnHostility.Neutral || setting.hostility != SpawnHostility.Enemy &&
                             Rand.Range(0.0f, 1f) < (double)EClass._zone.ChanceSpawnNeutral)
                         {
@@ -292,6 +335,7 @@ namespace SelectShrineBoss
                             break;
                         }
 
+                        // バイオーム固有リストがあればそこから選ぶ。
                         if (biome?.spawn.chara.Count > 0)
                         {
                             spawnList = SpawnList.Get(biome.spawn.GetRandomCharaId());
@@ -302,8 +346,10 @@ namespace SelectShrineBoss
                         {
                             ShouldPass = (Func<SourceChara.Row, bool>)(s =>
                             {
+                                // 敵対指定のある行は通常スポーンから除外する。
                                 if (s.hostility != "")
                                     return false;
+
                                 return s.biome == biome?.name || s.biome.IsEmpty();
                             })
                         });

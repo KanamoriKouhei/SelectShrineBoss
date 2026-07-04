@@ -25,6 +25,9 @@ internal class Plugin : BaseUnityPlugin
     internal static ConfigEntry<string>? LastBossId;
     internal static ConfigEntry<int>? ChoiceCount;
 
+    /// <summary>
+    /// MOD設定を初期化してHarmonyパッチを適用する。
+    /// </summary>
     private void Awake()
     {
         Instance = this;
@@ -37,16 +40,25 @@ internal class Plugin : BaseUnityPlugin
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), ModInfo.Guid);
     }
 
+    /// <summary>
+    /// 呼び出し元名付きでデバッグログを出力する。
+    /// </summary>
     internal static void LogDebug(object message, [CallerMemberName] string caller = "")
     {
         Instance?.Logger.LogDebug($"[{caller}] {message}");
     }
 
+    /// <summary>
+    /// 情報ログを出力する。
+    /// </summary>
     internal static void LogInfo(object message)
     {
         Instance?.Logger.LogInfo(message);
     }
 
+    /// <summary>
+    /// エラーログを出力する。
+    /// </summary>
     internal static void LogError(object message)
     {
         Instance?.Logger.LogError(message);
