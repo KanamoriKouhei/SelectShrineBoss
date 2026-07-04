@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 
@@ -7,6 +8,8 @@ namespace SelectShrineBoss
     [HarmonyPatch]
     internal class Patch
     {
+        private static readonly Random Rng = new();
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(TraitPowerStatue), nameof(TraitPowerStatue.OnUse))]
         private static bool Prefix(TraitPowerStatue __instance, Chara c)
@@ -62,7 +65,9 @@ namespace SelectShrineBoss
 
             // レベルでリストをフィルタ
             var filteredList = spawnList.Filter(lv);
-            var candidates = filteredList.rows.ToList();
+            var previousCandidates = filteredList.rows.ToList();
+            var candidates = previousCandidates.ToList();
+            var lastBoss = GetLastBoss(previousCandidates);
 
             // 選択肢数の制限 (ChoiceCount > 0 の場合、ランダムに抽出)
             if (Plugin.ChoiceCount != null && Plugin.ChoiceCount.Value > 0 && candidates.Count > Plugin.ChoiceCount.Value)
@@ -97,15 +102,20 @@ namespace SelectShrineBoss
 
                     // UI表示
                     var title = selectedRows.Count == 0 ? "Select Boss" : $"Select Mob ({selectedRows.Count}/{count})";
+                    var stepLastBoss = GetLastBoss(previousCandidates);
+                    var menuItems = BuildMenuItems(sortedRows, stepLastBoss);
 
                     var layer = EClass.ui.AddLayer<LayerList>();
                     layer
                         .SetSize(400)
-                        .SetList(sortedRows,
-                            (row) => $"LV.{row.LV} {row.GetName()}",
+                        .SetList(menuItems,
+                            GetBossText,
                             (index, _) =>
                             {
-                                selectedRows.Add(sortedRows[index]);
+                                if (!TrySelectBoss(menuItems[index], sortedRows, out var row))
+                                    return;
+
+                                selectedRows.Add(row!);
                                 layer.Close();
                                 SelectNext(remaining - 1);
                             },
@@ -116,15 +126,19 @@ namespace SelectShrineBoss
             else
             {
                 // UI表示
+                var menuItems = BuildMenuItems(sortedRows, lastBoss);
                 var layer = EClass.ui.AddLayer<LayerList>();
                 layer
                     .SetSize(400)
-                    .SetList(sortedRows,
-                        (row) => $"LV.{row.LV} {row.GetName()}",
+                    .SetList(menuItems,
+                        GetBossText,
                         (index, _) =>
                         {
+                            if (!TrySelectBoss(menuItems[index], sortedRows, out var row))
+                                return;
+
                             // リスト選択時処理を設定
-                            SpawnEnemies(point, shrine, new System.Collections.Generic.List<CardRow> { sortedRows[index] });
+                            SpawnEnemies(point, shrine, new List<CardRow> { row! });
                             layer.Close();
                         },
                         autoClose: false)
@@ -135,8 +149,58 @@ namespace SelectShrineBoss
             return false;
         }
 
+        private static CardRow? GetLastBoss(List<CardRow> previousCandidates)
+        {
+            // Previousボタンが無効なら表示しない。
+            if (Plugin.ShowPreviousBoss == null || !Plugin.ShowPreviousBoss.Value)
+                return null;
+
+            var candidateMap = previousCandidates.GroupBy(r => r.id).ToDictionary(g => g.Key, g => g.First());
+            return LastBossSelection.GetValidBoss(candidateMap);
+        }
+
+        private static List<BossMenuItem> BuildMenuItems(List<CardRow> candidates, CardRow? lastBoss)
+        {
+            var items = new List<BossMenuItem>();
+
+            // 前回選択ボスが有効なら先頭に追加する。
+            if (lastBoss != null)
+                items.Add(new BossMenuItem { Text = $"Previous: {lastBoss.GetName()}", Row = lastBoss, IsLastBoss = true });
+
+            items.Add(new BossMenuItem { Text = "Random", IsRandom = true });
+            items.AddRange(candidates.Select(r => new BossMenuItem { Text = $"LV.{r.LV} {r.GetName()}", Row = r }));
+            return items;
+        }
+
+        private static string GetBossText(BossMenuItem item)
+        {
+            return item.Text ?? "";
+        }
+
+        private static bool TrySelectBoss(BossMenuItem item, List<CardRow> candidates, out CardRow? row)
+        {
+            row = item.Row;
+            if (item.IsRandom)
+                row = SelectRandomBoss(candidates);
+
+            if (row == null)
+                return false;
+
+            LastBossSelection.Record(row.id);
+            return true;
+        }
+
+        private static CardRow? SelectRandomBoss(List<CardRow> candidates)
+        {
+            // 候補がなければ何もしない。
+            if (candidates.Count == 0)
+                return null;
+
+            return candidates[Rng.Next(candidates.Count)];
+        }
+
         // 既存処理と同じメソッドを使用して敵キャラを生成する (TraitShrine._OnUse: L71-78)
-        private static void SpawnEnemies(Point point, TraitShrine shrine, System.Collections.Generic.List<CardRow> rows)
+        private static void SpawnEnemies(Point point, TraitShrine shrine, List<CardRow> rows)
         {
             // ボスを生成 (リストの最初)
             UseShrine(shrine);

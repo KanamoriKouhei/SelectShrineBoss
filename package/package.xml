@@ -14,6 +14,8 @@
     EnableSelectMob(既定値:false): モブ敵選択機能の有効化
     EnableForceNormalRareMob(既定値:false): モブ敵生成時のNormalレアリティの強制を有効化（妹鮫等のデフォルトで高レアリティが設定されているキャラクター用）
     ChoiceCount(既定値:0): 選択肢の表示数（0で全件表示）
+    ShowPreviousBoss(既定値:false): 前回選択したボスのボタンを表示する
+    LastBossId: 前回選択ボタン用に自動保存されるボスID。
     [hr][/hr]
     Allows you to select which monsters are summoned when using the Shrine of Conflict from a list.
 
@@ -22,6 +24,8 @@
     EnableSelectMob (Default: false): Enables selection for non-boss (mob) monsters.
     EnableForceNormalRareMob (Default: false): Forces spawned mobs to Normal rarity (useful for characters like Sister Shark who have high default rarity).
     ChoiceCount (Default: 0): Number of choices to display (0 for all)
+    ShowPreviousBoss (Default: false): Show previous boss button
+    LastBossId: Boss id saved automatically for the previous boss button.
     [hr][/hr]
     允许在使用“争之祭坛”时，从列表中选择要召唤的单位。
 
@@ -30,6 +34,8 @@
     EnableSelectMob (默认: false): 启用普通敌人（小怪）的选择功能。
     EnableForceNormalRareMob (默认: false): 强制生成的普通敌人为 Normal 稀有度（适用于妹鲨等默认设定为高稀有度的角色）。
     ChoiceCount (默认: 0): 显示的选项数量（0 表示显示全部）
+    ShowPreviousBoss (默认: false): 显示上次选择的Boss按钮
+    LastBossId: 为上次选择按钮自动保存的Boss ID。
     [hr][/hr]
     [url=https://github.com/Kanayan-KK/SelectShrineBoss] SourceCode [/url]
     </description>
