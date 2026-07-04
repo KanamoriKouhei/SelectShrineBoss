@@ -8,19 +8,24 @@ namespace SelectShrineBoss
     internal class Patch
     {
         [HarmonyPrefix]
-        [HarmonyPatch(typeof(TraitShrine), nameof(TraitShrine._OnUse))]
-        private static bool Prefix(TraitShrine __instance)
+        [HarmonyPatch(typeof(TraitPowerStatue), nameof(TraitPowerStatue.OnUse))]
+        private static bool Prefix(TraitPowerStatue __instance, Chara c)
         {
             // Modが無効な場合はバニラの処理を実行
             if (Plugin.EnableMod != null && !Plugin.EnableMod.Value)
                 return true;
 
-            if (__instance.Shrine.id != "strife")
-                // 争いの祠以外の場合は既存処理を実行
+            if (__instance is not TraitShrine shrine || shrine.Shrine.id != "strife")
                 return true;
 
+            if (!shrine.IsImplemented())
+                return true;
+
+            if (!shrine.CanUse(c))
+                return false;
+
             // 祠の座標を取得
-            var point = __instance.owner.ExistsOnMap ? __instance.owner.pos : EClass.pc.pos;
+            var point = shrine.owner.ExistsOnMap ? shrine.owner.pos : EClass.pc.pos;
 
             // バイオーム情報を祠座標から取得
             var biome = point.cell.biome;
@@ -33,7 +38,7 @@ namespace SelectShrineBoss
             // }
 
             // ボス用のスポーン設定を生成
-            var spawnSettings = SpawnSetting.Boss(__instance.owner.LV);
+            var spawnSettings = SpawnSetting.Boss(shrine.owner.LV);
 
             // 危険度取得
             var dangerLv = spawnSettings.dangerLv == -1 ? EClass._zone.DangerLv : spawnSettings.dangerLv;
@@ -86,37 +91,43 @@ namespace SelectShrineBoss
                 {
                     if (remaining <= 0)
                     {
-                        SpawnEnemies(point, __instance, selectedRows);
+                        SpawnEnemies(point, shrine, selectedRows);
                         return;
                     }
 
                     // UI表示
                     var title = selectedRows.Count == 0 ? "Select Boss" : $"Select Mob ({selectedRows.Count}/{count})";
 
-                    EClass.ui.AddLayer<LayerList>()
+                    var layer = EClass.ui.AddLayer<LayerList>();
+                    layer
                         .SetSize(400)
                         .SetList(sortedRows,
                             (row) => $"LV.{row.LV} {row.GetName()}",
                             (index, _) =>
                             {
                                 selectedRows.Add(sortedRows[index]);
+                                layer.Close();
                                 SelectNext(remaining - 1);
-                            })
+                            },
+                            autoClose: false)
                         .SetHeader($"{title} (Lv.{lv})(Biome:{biome.name})");
                 }
             }
             else
             {
                 // UI表示
-                EClass.ui.AddLayer<LayerList>()
+                var layer = EClass.ui.AddLayer<LayerList>();
+                layer
                     .SetSize(400)
                     .SetList(sortedRows,
                         (row) => $"LV.{row.LV} {row.GetName()}",
                         (index, _) =>
                         {
                             // リスト選択時処理を設定
-                            SpawnEnemies(point, __instance, new System.Collections.Generic.List<CardRow> { sortedRows[index] });
-                        })
+                            SpawnEnemies(point, shrine, new System.Collections.Generic.List<CardRow> { sortedRows[index] });
+                            layer.Close();
+                        },
+                        autoClose: false)
                     .SetHeader($"Select Boss (Lv.{lv})");
             }
 
@@ -128,6 +139,8 @@ namespace SelectShrineBoss
         private static void SpawnEnemies(Point point, TraitShrine shrine, System.Collections.Generic.List<CardRow> rows)
         {
             // ボスを生成 (リストの最初)
+            UseShrine(shrine);
+
             if (rows.Count > 0)
             {
                 EClass._zone
@@ -172,6 +185,16 @@ namespace SelectShrineBoss
         }
 
         // Zone.csのSpawnMobメソッド内のspawnList変数作成処理を移植 (Zone.SpawnMob: L2793-2804)
+        private static void UseShrine(TraitShrine shrine)
+        {
+            Msg.Say("shrine_power", shrine.owner);
+            SE.Play("shrine");
+            shrine.owner.PlayEffect("buff");
+            shrine.owner.isOn = false;
+            shrine.owner.rarity = Rarity.Normal;
+            shrine.owner.renderer.RefreshExtra();
+        }
+
         private static SpawnList CreateSpawnList(SpawnSetting setting, BiomeProfile? biome)
         {
             SpawnList spawnList;
