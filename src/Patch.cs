@@ -239,9 +239,8 @@ namespace SelectShrineBoss
             // 先頭の選択候補をボスとして生成する。
             if (rows.Count > 0)
             {
-                EClass._zone
-                    .SpawnMob(point.GetNearestPoint(allowChara: false),
-                        SpawnSetting.Boss(rows[0].id, fixedLv: shrine.owner.LV))?.PlayEffect("teleport");
+                ShrineEnemySpawner.Spawn(point,
+                    SpawnSetting.Boss(rows[0].id, fixedLv: shrine.owner.LV))?.PlayEffect("teleport");
             }
 
             // 追加選択があればモブとして生成する。
@@ -251,9 +250,8 @@ namespace SelectShrineBoss
                 for (var i = 1; i < rows.Count; i++)
                 {
                     // NOTE: デフォルト処理(SpawnSetting.DefenseEnemy)ではNormalのみ生成されるため、rarityをNormalに指定することでボスキャラが生成される可能性を排除する
-                    var mob = EClass._zone
-                        .SpawnMob(point.GetNearestPoint(allowChara: false),
-                            new SpawnSetting { id = rows[i].id, fixedLv = shrine.owner.LV, rarity = Rarity.Normal });
+                    var mob = ShrineEnemySpawner.Spawn(point,
+                        new SpawnSetting { id = rows[i].id, fixedLv = shrine.owner.LV, rarity = Rarity.Normal });
 
                     // 生成できなければ次の候補へ進む。
                     if (mob != null)
@@ -276,9 +274,8 @@ namespace SelectShrineBoss
                 var count = 3 + EClass.rnd(2);
                 for (var i = 1; i < count; i++)
                 {
-                    EClass._zone
-                        .SpawnMob(point.GetNearestPoint(allowChara: false),
-                            SpawnSetting.DefenseEnemy(shrine.owner.LV))?.PlayEffect("teleport");
+                    ShrineEnemySpawner.Spawn(point,
+                        SpawnSetting.DefenseEnemy(shrine.owner.LV))?.PlayEffect("teleport");
                 }
             }
         }
